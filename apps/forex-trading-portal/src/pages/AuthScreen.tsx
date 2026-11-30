@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import Logo from '../components/Logo';
 
@@ -11,6 +11,8 @@ export default function AuthScreen() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [canResend, setCanResend] = useState(false);
+  const referralCode = new URLSearchParams(window.location.search).get('ref') || new URLSearchParams(window.location.search).get('referral') || new URLSearchParams(window.location.search).get('referral_code') || '';
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('mode') === 'signup') setMode('signup'); }, []);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true); setError(''); setMessage('');
     try {
@@ -29,7 +31,7 @@ export default function AuthScreen() {
           password,
           options: {
             emailRedirectTo: 'https://bigbullsglobalmarket.is-an.ai/auth.html?mode=login&verified=1',
-            data: { full_name: fullName.trim(), name: fullName.trim() },
+            data: { full_name: fullName.trim(), name: fullName.trim(), ...(referralCode ? { referral_code: referralCode.trim().toUpperCase() } : {}) },
           },
         });
         if (error) throw error;
