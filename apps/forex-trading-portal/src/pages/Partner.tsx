@@ -14,15 +14,9 @@ export default function Partner(){
  const trading=useTrading();
  const [data,setData]=useState<Dashboard|null>(null);
  const [loading,setLoading]=useState(true);
- const [type,setType]=useState('individual');
- const [business,setBusiness]=useState('');
- const [website,setWebsite]=useState('');
- const [audience,setAudience]=useState('');
- const [experience,setExperience]=useState('');
  const [accountId,setAccountId]=useState('');
  const [busy,setBusy]=useState(false);
  const [kycStatus,setKycStatus]=useState('loading');
- const [partnerLink,setPartnerLink]=useState('');
  const reload=async()=>{try{const [next,kyc]=await Promise.all([bigbullsBackend.partnerDashboard(),bigbullsBackend.kyc()]);setData(next);setKycStatus(kyc?.status||'not_submitted');}catch(e:any){toast.error(e.message||'Partner data unavailable');}finally{setLoading(false);}};
  useEffect(()=>{
   let alive=true;let channel:any=null;let timer:ReturnType<typeof setTimeout>|undefined;
@@ -34,7 +28,6 @@ export default function Partner(){
   });
   return()=>{alive=false;if(timer)clearTimeout(timer);if(channel)void supabase.removeChannel(channel);};
  },[]);
- const apply=async()=>{setBusy(true);try{await bigbullsBackend.applyPartner({partner_type:type,business_name:business,website_or_social:website,audience_size:audience,experience});toast.success('IB application submitted for admin review.');await reload();}catch(e:any){toast.error(e.message||'IB application failed');}finally{setBusy(false);}};
  const transfer=async()=>{const amount=Number(data?.wallet?.available_balance||0);if(!accountId||amount<=0)return;setBusy(true);try{await bigbullsBackend.partnerTransferToRealAccount(accountId,amount);toast.success('Partner funds transferred to your Real account.');await reload();await trading.refresh();}catch(e:any){toast.error(e.message||'Partner transfer rejected');}finally{setBusy(false);}};
  const app=data?.application;const wallet=data?.wallet;const approved=app?.status==='approved';
  const referralLink=app?.referral_code?`https://bigbullsglobalmarket.is-an.ai/auth.html?mode=signup&ref=${encodeURIComponent(app.referral_code)}`:'';
