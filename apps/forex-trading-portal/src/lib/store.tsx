@@ -39,8 +39,8 @@ function useEngine(){
   const [userResult, rows, history]=await Promise.all([supabase.auth.getUser(),bigbullsBackend.accounts(),bigbullsBackend.transactionHistory()]);
   if(userResult.error)throw userResult.error;
   const userId=userResult.data.user?.id;if(!userId)throw new Error('Please sign in to view trade history.');
-  const [realClosed,demoClosed]=await Promise.all([supabase.from('bb_bbook_positions').select('id,account_id,symbol,side,quantity,entry_price,mark_price,realized_pnl,close_reason,opened_at,closed_at').eq('user_id',userId).eq('status','CLOSED').order('closed_at',{ascending:false}).limit(1000),supabase.from('bb_paper_execution_trades').select('id,account_id,symbol,side,quantity,entry_price,exit_price,mark_price,realized_pnl,close_reason,opened_at,closed_at').eq('user_id',userId).eq('status','CLOSED').order('closed_at',{ascending:false}).limit(1000)]);
-  if(realClosed.error||demoClosed.error)throw realClosed.error||demoClosed.error;
+  const [realClosed,demoClosed,cardTopups]=await Promise.all([supabase.from('bb_bbook_positions').select('id,account_id,symbol,side,quantity,entry_price,mark_price,realized_pnl,close_reason,opened_at,closed_at').eq('user_id',userId).eq('status','CLOSED').order('closed_at',{ascending:false}).limit(1000),supabase.from('bb_paper_execution_trades').select('id,account_id,symbol,side,quantity,entry_price,exit_price,mark_price,realized_pnl,close_reason,opened_at,closed_at').eq('user_id',userId).eq('status','CLOSED').order('closed_at',{ascending:false}).limit(1000),supabase.from('account_balance_ledger').select('id,account_id,amount,created_at').eq('user_id',userId).eq('entry_type','topup_card_credit').order('created_at',{ascending:false}).limit(250)]);
+  if(realClosed.error||demoClosed.error||cardTopups.error)throw realClosed.error||demoClosed.error||cardTopups.error;
   const closedTrades=[...(realClosed.data||[]),...(demoClosed.data||[])].filter((x:any)=>SYM[x.symbol]&&x.account_id).map((x:any)=>({...mapPosition(x),closePrice:Number(x.exit_price??x.mark_price??x.entry_price),closeTime:Date.parse(x.closed_at||x.opened_at),profit:Number(x.realized_pnl||0),reason:x.close_reason||'Closed'})).filter((x:any)=>Number.isFinite(x.closeTime));
   let accounts=rows.filter(a=>a.status==='approved'&&!a.archived_at&&!a.deleted_at).map(mapAccount);
   // Demo balances live in the paper-execution ledger, not trading_accounts.balance.
@@ -70,7 +70,8 @@ function useEngine(){
    method:(x.from_type==='wallet'?'Main Wallet':accountLabel(x.from_account_id))+' → '+(x.to_type==='wallet'?'Main Wallet':accountLabel(x.to_account_id)),
    amount:Number(x.amount||0),status:['completed','approved'].includes(String(x.status).toLowerCase())?'Done':String(x.status||'Pending').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()),time:Date.parse(x.created_at)
   }));
-  const txns=[...walletTxns,...accountTxns,...fundTxns].filter(x=>Number.isFinite(x.time)).sort((a,b)=>b.time-a.time);
+  const cardTxns=(cardTopups.data||[]).map<Txn>((x:any)=>({id:'card-'+x.id,accountId:x.account_id,type:'Deposit',method:'BIGBULLS Card Top-up',amount:Number(x.amount||0),status:'Done',time:Date.parse(x.created_at)}));
+  const txns=[...walletTxns,...accountTxns,...fundTxns,...cardTxns].filter(x=>Number.isFinite(x.time)).sort((a,b)=>b.time-a.time);
   setState(old=>({...old,accounts,txns,history:closedTrades,activeId:accounts.some(a=>a.id===old.activeId)?old.activeId:(accounts[0]?.id||'')}));
  },[]);
  const refreshAccount=useCallback(async(accountId:string)=>{
