@@ -357,6 +357,7 @@ export const bigbullsBackend = {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_bbook_positions', filter: 'user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_bbook_pending_orders', filter: 'user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_paper_execution_trades', filter: 'user_id=eq.' + userId }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bb_paper_execution_accounts', filter: 'user_id=eq.' + userId }, onChange)
       .subscribe();
   },
 
