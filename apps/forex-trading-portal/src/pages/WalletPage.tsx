@@ -60,7 +60,7 @@ export default function WalletPage(){
     </Card>
     <Card className="h-fit space-y-4 border-primary/20 p-5">
      <div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-lg font-black text-white">B</div><div><div className="font-extrabold">BIGBULLS CREDIT CARD</div><div className="text-xs text-muted-foreground">One-time Real-account top-up</div></div></div>
-     <p className="text-xs text-muted-foreground">Enter the private card details issued to you by BIGBULLS Admin. Each card can be used once and only by its assigned client.</p>
+     <p className="text-xs text-muted-foreground">Enter the private card details issued to you by BIGBULLS Admin. Any recipient can redeem a card once on their own approved Real USD account.</p>
      <label className="block text-xs font-semibold">Card number<Input className="num mt-1 h-11" inputMode="numeric" autoComplete="off" maxLength={23} value={cardNumber} onChange={e=>setCardNumber(e.target.value.replace(/[^0-9 ]/g,'').slice(0,23))} placeholder="16-digit card number"/></label>
      <div className="grid grid-cols-2 gap-3">
       <label className="block text-xs font-semibold">CVV<Input className="num mt-1 h-11" inputMode="numeric" autoComplete="off" maxLength={3} value={cardCvv} onChange={e=>setCardCvv(e.target.value.replace(/\D/g,'').slice(0,3))} placeholder="•••"/></label>
