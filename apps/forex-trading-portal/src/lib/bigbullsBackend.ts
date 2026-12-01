@@ -344,6 +344,7 @@ export const bigbullsBackend = {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: 'id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'client_wallet_accounts', filter: 'user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'client_wallet_ledger', filter: 'user_id=eq.' + userId }, onChange)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'account_balance_ledger', filter: 'user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'partner_applications', filter: 'user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'partner_wallet_accounts', filter: 'partner_user_id=eq.' + userId }, onChange)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'partner_referrals', filter: 'partner_user_id=eq.' + userId }, onChange)
