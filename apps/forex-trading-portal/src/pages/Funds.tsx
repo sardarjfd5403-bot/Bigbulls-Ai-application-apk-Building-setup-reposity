@@ -105,7 +105,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
     if(proofPath)payload.proof_path=proofPath;
    }
    const created=await bigbullsBackend.submitWalletTransaction(payload);
-   if(mode==='Withdrawal'){setOtpTxn(created.id);setOtp('');toast.success('Withdrawal request saved. Complete email OTP verification to continue.');await sendOtp();}
+   if(mode==='Withdrawal'){setOtpTxn(created.id);setOtp('');try{await bigbullsBackend.requestWithdrawalOtp(created.id);toast.success('Withdrawal request saved. Email OTP sent to your registered email.');}catch(otpError:any){toast.error((otpError?.message||'OTP email could not be sent')+'. Your request is saved but cannot be approved until OTP is verified. Use Resend OTP below.');}}
    else toast.success('Deposit request sent for admin review.');
    setUsd('');setCrypto('');setTxid('');setDestination('');setProof(null);await reload();
   }catch(e:any){toast.error(e.message||'Payment request failed');}
