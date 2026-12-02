@@ -12,7 +12,7 @@ type OrderType='Market'|'Limit'|'Stop';
 export default function OrderPanel({symbol}:{symbol:string}) {
  const t=useTrading();const s=SYM[symbol]??SYM.EURUSD;const q=t.quotes?.[symbol]??initialQuotes()[symbol]??initialQuotes().EURUSD;
  const [side,setSide]=useState<Side>('buy');const [type,setType]=useState<OrderType>('Market');const [lots,setLots]=useState('0.01');const [price,setPrice]=useState('');
- const volume=Number(lots);const valid=Number.isFinite(volume)&&volume>=0.01&&volume<=200&&Math.round(volume*100)===volume*100;
+ const volume=Number(lots);const lotHundredths=volume*100;const valid=Number.isFinite(volume)&&volume>=0.01&&volume<=200&&Math.abs(lotHundredths-Math.round(lotHundredths))<1e-8;
  const pending=type!=='Market';const quote=side==='buy'?q.ask:q.bid;const target=Number(price);const normalizedTarget=Number.isFinite(target)?Number(target.toFixed(s.digits)):NaN;
  const submit=async()=>{if(!valid||t.busy||!t.account.id)return;if(type==='Market'){await t.openPosition({symbol,side,volume});return;}if(t.account.type!=='Real'){return;}if(!Number.isFinite(normalizedTarget)||normalizedTarget<=0)return;await t.placePending({symbol,side,kind:type,volume,price:normalizedTarget});setPrice('');};
  const step=(n:number)=>setLots(Math.min(200,Math.max(.01,Math.round(((Number(lots)||.01)+n)*100)/100)).toFixed(2));
