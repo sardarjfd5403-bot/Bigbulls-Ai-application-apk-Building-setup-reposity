@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 // network failure. Never retry wallet, trading, or other write requests.
 const authNetworkFetch: typeof fetch = async (input, init) => {
   const requestUrl = input instanceof Request ? input.url : String(input);
-  const isAuthRequest = /\\/auth\\/v1\\/(token|user|health)(?:[?#]|$)/i.test(requestUrl);
+  const isAuthRequest = ['/auth/v1/token', '/auth/v1/user', '/auth/v1/health'].some(path => requestUrl.includes(path));
   if (!isAuthRequest) return fetch(input, init);
 
   let lastError: unknown;
