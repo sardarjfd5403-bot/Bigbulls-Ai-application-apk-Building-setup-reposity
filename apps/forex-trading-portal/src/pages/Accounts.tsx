@@ -124,6 +124,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
           <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white', a.type === 'Real' ? 'bg-[#0066FF]' : 'bg-emerald-600')}>{a.type}</span>
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{a.platform}</span>
           <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#0066FF]">{a.kind}</span>
+          <span className={cn('inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold', a.status === 'approved' ? 'border-emerald-100 bg-emerald-50 text-emerald-700' : 'border-amber-100 bg-amber-50 text-amber-700')}>{a.status === 'approved' ? 'ACTIVE' : a.status.toUpperCase()}</span>
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(a.number).then(() => toast.success('Account number copied')).catch(() => toast.error('Unable to copy account number')); }}
             className="ml-0.5 inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-500 hover:bg-slate-50 hover:text-[#0066FF]" title="Copy account number">
             #{a.number}<Copy className="h-3 w-3" />
@@ -165,18 +166,18 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
         </div>
 
         <div className="mt-4 space-y-2.5">
-          <Button onClick={() => go('/terminal')} className="h-11 w-full rounded-xl bg-[#0066FF] text-sm font-semibold text-white shadow-sm hover:bg-[#0052CC] disabled:opacity-60">
-            <CandlestickChart className="mr-2 h-4 w-4" /> Trade
+          <Button onClick={() => go('/terminal')} disabled={a.status !== 'approved'} className="h-11 w-full rounded-xl bg-[#0066FF] text-sm font-semibold text-white shadow-sm hover:bg-[#0052CC] disabled:opacity-60">
+            <CandlestickChart className="mr-2 h-4 w-4" /> {a.status === 'approved' ? 'Trade' : 'Awaiting approval'}
           </Button>
           <div className="grid grid-cols-2 gap-2.5">
             {a.type === 'Real' ? <>
-              <Button variant="outline" onClick={() => go('/deposit')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+              <Button variant="outline" disabled={a.status !== 'approved'} onClick={() => go('/deposit')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowDownToLine className="mr-1.5 h-4 w-4 text-[#0066FF]" /> Deposit
               </Button>
-              <Button variant="outline" onClick={() => go('/withdraw')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+              <Button variant="outline" disabled={a.status !== 'approved'} onClick={() => go('/withdraw')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowUpFromLine className="mr-1.5 h-4 w-4 text-slate-600" /> Withdraw
               </Button>
-            </> : <Button variant="outline" onClick={() => void adjustDemo()} disabled={demoBusy} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+            </> : <Button variant="outline" onClick={() => void adjustDemo()} disabled={demoBusy || a.status !== 'approved'} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
               <Wallet className="mr-1.5 h-4 w-4 text-[#0066FF]" /> Add Fund
             </Button>}
           </div>
