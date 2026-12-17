@@ -6,10 +6,9 @@ import { cn } from '@project/components/lib/utils';
 import { useTrading, Account } from '../lib/store';
 
 const KINDS: { kind: Account['kind']; desc: string; spread: string }[] = [
-  { kind: 'Standard', desc: 'Most popular, no commission', spread: 'From 0.2 pips' },
-  { kind: 'Pro', desc: 'Instant execution, low spreads', spread: 'From 0.1 pips' },
-  { kind: 'Raw Spread', desc: 'Low raw spreads, fixed commission', spread: 'From 0.0 pips' },
-  { kind: 'Zero', desc: '0 spread on top 30 instruments', spread: 'From 0.0 pips' },
+  { kind: 'Standard', desc: 'Flexible everyday trading account', spread: 'Standard contract profile' },
+  { kind: 'Pro', desc: 'Professional trading conditions', spread: 'Pro contract profile' },
+  { kind: 'Cent', desc: 'Cent-denominated account balance', spread: 'Cent contract profile' },
 ];
 export const LEVERAGES = [2, 10, 50, 100, 200, 400, 500, 1000, 2000];
 
@@ -19,6 +18,9 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
   const [kind, setKind] = useState<Account['kind']>('Standard');
 
   const [lev, setLev] = useState('500');
+  const [currency, setCurrency] = useState('USD');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
@@ -34,12 +36,19 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
           ))}
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div className="text-xs font-semibold">Platform<div className="mt-1 flex h-10 items-center rounded-md border bg-muted px-3 text-sm font-bold text-primary">BigBulls Terminal</div></div>
+          <label className="text-xs font-semibold">Account currency
+            <Select value={currency} onValueChange={setCurrency}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger><SelectContent>{[['USD','US Dollar'],['EUR','Euro'],['GBP','British Pound'],['JPY','Japanese Yen'],['CHF','Swiss Franc'],['AUD','Australian Dollar'],['CAD','Canadian Dollar'],['NZD','New Zealand Dollar'],['SGD','Singapore Dollar'],['AED','UAE Dirham'],['PKR','Pakistani Rupee']].map(([code,label])=><SelectItem key={code} value={code}>{code} · {label}</SelectItem>)}</SelectContent></Select>
+          </label>
           <label className="text-xs font-semibold">Leverage
             <Select value={lev} onValueChange={setLev}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger><SelectContent>{LEVERAGES.map((l) => <SelectItem key={l} value={String(l)}>1:{l}</SelectItem>)}</SelectContent></Select>
           </label>
         </div>
-        <DialogFooter><Button onClick={() => { t.openAccount({ type, kind, platform: 'BigBulls Terminal', leverage: Number(lev) }); onOpenChange(false); }}>Create account</Button></DialogFooter>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-xs font-semibold">Trading password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" placeholder="10+ chars, upper/lower & number" /></label>
+          <label className="text-xs font-semibold">Confirm password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" /></label>
+        </div>
+        <p className="text-xs text-muted-foreground">This creates your future MT5 login. The trading password is securely hashed. MT5 terminal access activates after backend connection.</p>
+        <DialogFooter><Button disabled={password!==confirmPassword||password.length<10||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)} onClick={() => { t.openAccount({ type, kind, platform: 'BigBulls Terminal', leverage: Number(lev), currency, password }); onOpenChange(false); setPassword(''); setConfirmPassword(''); }}>Create account</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
