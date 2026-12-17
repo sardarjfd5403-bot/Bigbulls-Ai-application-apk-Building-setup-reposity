@@ -13,6 +13,8 @@ export type TradingAccountRow = {
   platform: string | null;
   display_name: string | null;
   server_name: string | null;
+  mt5_server_id: string | null;
+  terminal_protocol: string | null;
   currency: string;
   balance: number;
   credit_bonus: number;
@@ -22,7 +24,7 @@ export type TradingAccountRow = {
   deleted_at: string | null;
 };
 
-const ACCOUNT_FIELDS = 'id,account_number,account_mode,account_type,platform,display_name,server_name,currency,balance,credit_bonus,requested_leverage,status,archived_at,deleted_at';
+const ACCOUNT_FIELDS = 'id,account_number,account_mode,account_type,platform,display_name,server_name,mt5_server_id,terminal_protocol,currency,balance,credit_bonus,requested_leverage,status,archived_at,deleted_at';
 
 async function requireUser() {
   const { data, error } = await supabase.auth.getUser();
