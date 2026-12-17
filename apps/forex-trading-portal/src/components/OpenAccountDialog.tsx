@@ -19,8 +19,6 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
 
   const [lev, setLev] = useState('500');
   const [currency, setCurrency] = useState('USD');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [nickname, setNickname] = useState('');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -44,13 +42,8 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
             <Select value={lev} onValueChange={setLev}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger><SelectContent>{LEVERAGES.map((l) => <SelectItem key={l} value={String(l)}>1:{l}</SelectItem>)}</SelectContent></Select>
           </label>
         </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs font-semibold">Trading password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" placeholder="10+ chars, upper/lower & number" /></label>
-          <label className="text-xs font-semibold">Confirm password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" /></label>
-        </div>
-        <label className="text-xs font-semibold">Account nickname (optional)<input value={nickname} maxLength={40} onChange={e=>setNickname(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" placeholder="e.g. Gold Scalping" /></label>
-        <p className="text-xs text-muted-foreground">This creates your future MT5 login. The trading password is securely hashed. MT5 terminal access activates after backend connection.</p>
-        <DialogFooter><Button disabled={password!==confirmPassword||password.length<10||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)} onClick={() => { t.openAccount({ type, kind, platform: 'BigBulls Terminal', leverage: Number(lev), currency, password, nickname }); onOpenChange(false); setPassword(''); setConfirmPassword(''); }}>Create account</Button></DialogFooter>
+        <p className="text-xs text-muted-foreground">Your account will trade through the BIGBULLS built-in terminal. No MT5 connection is required.</p>
+        <DialogFooter><Button onClick={() => { t.openAccount({ type, kind, platform: 'BIGBULLS Terminal', leverage: Number(lev), currency, nickname }); onOpenChange(false); }}>Create account</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
