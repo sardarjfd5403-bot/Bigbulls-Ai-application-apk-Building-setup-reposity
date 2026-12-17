@@ -75,4 +75,4 @@ export const SYM = Object.fromEntries(SYMBOLS.map((s) => [s.symbol, s])) as Reco
 export const fmt = (n: number, d = 2) =>
   n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
-export const money = (n: number) => `${n < 0 ? '-' : ''}$${fmt(Math.abs(n))}`;
+export const money = (n: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
