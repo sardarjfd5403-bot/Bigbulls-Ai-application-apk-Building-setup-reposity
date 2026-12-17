@@ -44,7 +44,7 @@ jobs:
           import os, re
           p=Path('android/app/build.gradle')
           s=p.read_text()
-          s,n=re.subn(r'versionCode\\s+\\d+', 'versionCode '+os.environ['GITHUB_RUN_NUMBER'], s, count=1)
+          s,n=re.subn(r'versionCode\s+\d+', 'versionCode '+os.environ['GITHUB_RUN_NUMBER'], s, count=1)
           if not n: raise SystemExit('Unable to set monotonic Android versionCode')
           p.write_text(s)
           PY
