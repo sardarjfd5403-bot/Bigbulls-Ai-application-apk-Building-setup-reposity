@@ -124,6 +124,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white', a.type === 'Real' ? 'bg-[#0066FF]' : 'bg-emerald-600')}>{a.type}</span>
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{a.platform}</span>
+          {a.serverName && <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500">{a.serverName}</span>}
           <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#0066FF]">{a.kind}</span>
           {mt5Pending && <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">MT5 connection pending</span>}
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(a.number).then(() => toast.success('Account number copied')).catch(() => toast.error('Unable to copy account number')); }}
