@@ -5,18 +5,50 @@ import { supabase } from './supabase';
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setLoading] = useState(true);
+
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (alive) { setUser(data.session?.user ?? null); setLoading(false); }
-    }).catch(() => { if (alive) setLoading(false); });
+    const bootTimeout = window.setTimeout(() => {
+      if (alive) setLoading(false);
+    }, 7000);
+
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!alive) return;
       setUser(session?.user ?? null);
       setLoading(false);
+      window.clearTimeout(bootTimeout);
     });
-    return () => { alive = false; listener.subscription.unsubscribe(); };
+
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!alive) return;
+        if (error) console.warn('BIGBULLS session restore:', error.message);
+        setUser(data.session?.user ?? null);
+        setLoading(false);
+        window.clearTimeout(bootTimeout);
+      })
+      .catch((error: unknown) => {
+        if (!alive) return;
+        console.warn('BIGBULLS session restore failed; showing sign-in:', error);
+        setUser(null);
+        setLoading(false);
+        window.clearTimeout(bootTimeout);
+      });
+
+    return () => {
+      alive = false;
+      window.clearTimeout(bootTimeout);
+      listener.subscription.unsubscribe();
+    };
   }, []);
-  return { user: user ? { ...user, name: String(user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'BIGBULLS Client') } : null, isLoading };
+
+  return {
+    user: user ? {
+      ...user,
+      name: String(user.user_metadata?.full_name || user.user_metadata?.name || user.email || 'BIGBULLS Client'),
+    } : null,
+    isLoading,
+  };
 }
 
 export function loginWithRedirect() {}
