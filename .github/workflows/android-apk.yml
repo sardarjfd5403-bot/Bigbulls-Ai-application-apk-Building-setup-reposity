@@ -100,6 +100,9 @@ jobs:
                       storePassword System.getenv('KEYSTORE_PASSWORD')
                       keyAlias System.getenv('KEY_ALIAS')
                       keyPassword System.getenv('KEY_PASSWORD')
+                      enableV1Signing true
+                      enableV2Signing true
+                      enableV3Signing true
                   }
               }
 
@@ -122,6 +125,9 @@ jobs:
                       storePassword System.getenv('KEYSTORE_PASSWORD')
                       keyAlias System.getenv('KEY_ALIAS')
                       keyPassword System.getenv('KEY_PASSWORD')
+                      enableV1Signing true
+                      enableV2Signing true
+                      enableV3Signing true
                   }
               """
                   s = s[:end-1] + release_config + s[end-1:]
