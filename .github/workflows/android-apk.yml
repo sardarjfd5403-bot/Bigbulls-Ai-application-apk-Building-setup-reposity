@@ -81,7 +81,7 @@ jobs:
               pos=s.find('release {',s.find('buildTypes'))
               if pos < 0: raise SystemExit('Release buildType not found')
               pos += len('release {')
-              s=s[:pos]+'\\n            signingConfig signingConfigs.release'+s[pos:]
+              s=s[:pos]+'\n            signingConfig signingConfigs.release'+s[pos:]
           p.write_text(s)
           PY
       - name: Build signed release APK
