@@ -101,6 +101,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
   const [arch, setArch] = useState(false);
   const [demoBusy, setDemoBusy] = useState(false);
   const floating = t.state.positions.filter((p) => p.accountId === a.id).reduce((s, p) => s + pnl(p, t.quotes), 0);
+  const mt5Pending = a.terminalProtocol === 'BIGBULLS_MT5_COMPAT';
   const equity = a.balance + floating;
   const equityPct = a.balance > 0 ? (floating / a.balance) * 100 : 0;
   const go = (path: string) => { t.setActive(a.id); nav(path); };
@@ -124,6 +125,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
           <span className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold text-white', a.type === 'Real' ? 'bg-[#0066FF]' : 'bg-emerald-600')}>{a.type}</span>
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">{a.platform}</span>
           <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#0066FF]">{a.kind}</span>
+          {mt5Pending && <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-700">MT5 connection pending</span>}
           <button type="button" onClick={() => { void navigator.clipboard?.writeText(a.number).then(() => toast.success('Account number copied')).catch(() => toast.error('Unable to copy account number')); }}
             className="ml-0.5 inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-xs font-semibold tabular-nums text-slate-500 hover:bg-slate-50 hover:text-[#0066FF]" title="Copy account number">
             #{a.number}<Copy className="h-3 w-3" />
@@ -146,7 +148,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
         <div className="grid grid-cols-2 divide-x divide-slate-200 rounded-2xl border border-slate-200/80 bg-slate-50/90">
           <div className="min-w-0 p-3.5">
             <div className="mb-1.5 text-xs font-medium text-slate-500">Balance</div>
-            <div className="metric-amount truncate text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">{money(a.balance)}</div>
+            <div className="metric-amount truncate text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">{money(a.balance, a.currency)}</div>
           </div>
           <div className="min-w-0 p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-1">
@@ -155,28 +157,29 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
                 {floating > 0 ? '+' : ''}{equityPct.toFixed(2)}%
               </span>
             </div>
-            <div className="metric-amount truncate text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">{money(equity)}</div>
+            <div className="metric-amount truncate text-xl font-bold tracking-tight tabular-nums text-slate-900 sm:text-2xl">{money(equity, a.currency)}</div>
           </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between px-0.5 text-xs">
           <div className="flex items-center gap-1.5 text-slate-500">Leverage <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold tabular-nums text-slate-700">1:{a.leverage}</span></div>
-          <div className="flex items-center gap-1.5"><span className="text-slate-500">Floating</span><span className={cn('rounded-md px-2 py-0.5 font-bold tabular-nums', floating > 0 ? 'bg-emerald-50 text-emerald-600' : floating < 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600')}>{money(floating)}</span></div>
+          <div className="flex items-center gap-1.5"><span className="text-slate-500">Floating</span><span className={cn('rounded-md px-2 py-0.5 font-bold tabular-nums', floating > 0 ? 'bg-emerald-50 text-emerald-600' : floating < 0 ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-600')}>{money(floating, a.currency)}</span></div>
         </div>
 
+        {mt5Pending && <p className="mt-3 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 text-xs leading-5 text-blue-800">Your account number, server and password are saved for the future BIGBULLS MT5 Terminal. Trading and funding on this account will activate after the MT5 execution and currency-conversion backend is connected.</p>}
         <div className="mt-4 space-y-2.5">
-          <Button onClick={() => go('/terminal')} className="h-11 w-full rounded-xl bg-[#0066FF] text-sm font-semibold text-white shadow-sm hover:bg-[#0052CC]">
-            <CandlestickChart className="mr-2 h-4 w-4" /> Trade
+          <Button onClick={() => go('/terminal')} disabled={mt5Pending} className="h-11 w-full rounded-xl bg-[#0066FF] text-sm font-semibold text-white shadow-sm hover:bg-[#0052CC] disabled:opacity-60">
+            <CandlestickChart className="mr-2 h-4 w-4" /> {mt5Pending ? 'MT5 Terminal coming soon' : 'Trade'}
           </Button>
           <div className="grid grid-cols-2 gap-2.5">
             {a.type === 'Real' ? <>
-              <Button variant="outline" onClick={() => go('/deposit')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+              <Button variant="outline" disabled={mt5Pending} onClick={() => go('/deposit')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowDownToLine className="mr-1.5 h-4 w-4 text-[#0066FF]" /> Deposit
               </Button>
-              <Button variant="outline" onClick={() => go('/withdraw')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+              <Button variant="outline" disabled={mt5Pending} onClick={() => go('/withdraw') className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowUpFromLine className="mr-1.5 h-4 w-4 text-slate-600" /> Withdraw
               </Button>
-            </> : <Button variant="outline" onClick={() => void adjustDemo()} disabled={demoBusy} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+            </> : <Button variant="outline" onClick={() => void adjustDemo()} disabled={demoBusy || mt5Pending} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
               <Wallet className="mr-1.5 h-4 w-4 text-[#0066FF]" /> Add Fund
             </Button>}
           </div>
