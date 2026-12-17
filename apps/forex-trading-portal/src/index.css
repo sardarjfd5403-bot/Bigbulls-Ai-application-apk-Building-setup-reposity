@@ -1,105 +1,41 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Auto-restored theme variables */
-    --shadow-x: 0px;
-    --shadow-y: 1px;
-    --shadow-blur: 4px;
-    --shadow-spread: 0px;
-    --shadow-opacity: 0.2;
-    --shadow-color: #000000;
-    --shadow-2xs: var(--shadow-x) var(--shadow-y) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-xs: var(--shadow-x) var(--shadow-y) var(--shadow-blur) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-sm: var(--shadow-x) var(--shadow-y) calc(var(--shadow-blur) * 1.5) var(--shadow-spread) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-md: calc(var(--shadow-x) * 2) calc(var(--shadow-y) * 2) calc(var(--shadow-blur) * 3) calc(var(--shadow-spread) - 1px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-lg: calc(var(--shadow-x) * 4) calc(var(--shadow-y) * 4) calc(var(--shadow-blur) * 5) calc(var(--shadow-spread) - 3px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-xl: calc(var(--shadow-x) * 6) calc(var(--shadow-y) * 6) calc(var(--shadow-blur) * 7) calc(var(--shadow-spread) - 5px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 100%), transparent);
-    --shadow-2xl: calc(var(--shadow-x) * 8) calc(var(--shadow-y) * 8) calc(max(0px, var(--shadow-blur) * 9 - 8px)) calc(var(--shadow-spread) - 12px) color-mix(in srgb, var(--shadow-color) calc(var(--shadow-opacity) * 250%), transparent);
-    --shadow: var(--shadow-md);
-
-    --background: 216 33% 97%;
-    --foreground: 220 45% 12%;
-    --muted: 216 30% 94%;
-    --muted-foreground: 218 14% 45%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 45% 12%;
-    --border: 216 25% 89%;
-    --input: 216 25% 86%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 45% 12%;
-    --primary: 216 92% 46%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 216 60% 95%;
-    --secondary-foreground: 216 80% 30%;
-    --accent: 216 70% 95%;
-    --accent-foreground: 216 85% 35%;
-    --destructive: 356 75% 50%;
-    --destructive-foreground: 0 0% 100%;
-    --success: 152 70% 36%;
-    --ring: 216 92% 46%;
-    --radius: 0.625rem;
-    --sidebar-background: 222 60% 14%;
-    --sidebar-foreground: 216 30% 85%;
-    --sidebar-primary: 216 92% 56%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 222 45% 20%;
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 222 40% 20%;
-    --sidebar-ring: 216 92% 56%;
-    --chart-1: 216 92% 46%;
-    --chart-2: 152 70% 36%;
-    --chart-3: 356 75% 50%;
-    --chart-4: 200 85% 50%;
-    --chart-5: 230 60% 60%;
+    --background: 0 0% 100%; --foreground: 222 47% 11%;
+    --muted: 216 33% 97%; --muted-foreground: 215 16% 47%;
+    --popover: 0 0% 100%; --popover-foreground: 222 47% 11%;
+    --border: 214 25% 90%; --input: 214 25% 88%;
+    --card: 0 0% 100%; --card-foreground: 222 47% 11%;
+    --primary: 214 89% 45%; --primary-foreground: 0 0% 100%;
+    --secondary: 214 100% 96%; --secondary-foreground: 214 85% 34%;
+    --accent: 214 100% 96%; --accent-foreground: 214 85% 34%;
+    --destructive: 0 72% 51%; --destructive-foreground: 0 0% 100%;
+    --success: 152 62% 37%; --ring: 214 89% 45%; --radius: 0.9rem;
+    --sidebar-background: 0 0% 100%; --sidebar-foreground: 222 25% 35%;
+    --sidebar-primary: 214 89% 45%; --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 100% 96%; --sidebar-accent-foreground: 214 85% 34%;
+    --sidebar-border: 214 25% 90%; --sidebar-ring: 214 89% 45%;
+    --chart-1: 214 89% 45%; --chart-2: 152 62% 37%; --chart-3: 0 72% 51%;
+    --chart-4: 198 80% 48%; --chart-5: 230 60% 58%;
     --font-sans: 'Manrope', 'Helvetica Neue', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
   }
-
-  .dark {
-    --background: 222 47% 7%;
-    --foreground: 213 31% 91%;
-    --muted: 222 40% 12%;
-    --muted-foreground: 215 16% 60%;
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 98%;
-    --popover: 222 47% 9%;
-    --popover-foreground: 213 31% 91%;
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-    --card: 222 47% 9%;
-    --card-foreground: 213 31% 91%;
-    --primary: 216 92% 56%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 222 47% 12%;
-    --secondary-foreground: 210 40% 98%;
-    --destructive: 0 84% 67%;
-    --destructive-foreground: 0 63% 10%;
-    --ring: 216 92% 56%;
-  }
+  * { @apply border-border; }
+  html, body, #root { min-height: 100%; width: 100%; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-background text-foreground font-sans antialiased; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
+  button, a, [role='button'], input, select, textarea { touch-action: manipulation; }
+  .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .text-up { color: hsl(var(--success)); } .bg-up { background-color: hsl(var(--success)); }
+  ::selection { background: #DCEBFF; color: #0B3F87; }
 }
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground font-sans antialiased;
-  }
-  .num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  .text-up { color: hsl(var(--success)); }
-  .bg-up { background-color: hsl(var(--success)); }
+.bb-app-shell { font-family: var(--font-sans); }
+.bb-app-shell main { min-height: calc(100dvh - 66px); }
+@media (prefers-reduced-motion: no-preference) {
+  .bb-app-shell main { animation: bb-page-in .22s ease-out both; }
+  @keyframes bb-page-in { from { opacity: .72; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 }
-
-/* Improve tap response and scrolling inside Android WebView. */
-html, body, #root { min-height: 100%; width: 100%; }
-html { -webkit-text-size-adjust: 100%; }
-body { overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
-button, a, [role='button'], input, select, textarea { touch-action: manipulation; }

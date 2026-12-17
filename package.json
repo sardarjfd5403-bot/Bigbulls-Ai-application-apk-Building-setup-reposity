@@ -1,15 +1,8 @@
 {
   "name": "forex-brokerage",
   "private": true,
-  "workspaces": [
-    "apps/*",
-    "automations/*",
-    "packages/*"
-  ],
+  "workspaces": ["apps/*", "automations/*", "packages/*"],
   "scripts": {
-    "typecheck": "zitejs check"
-  },
-  "dependencies": {
-    "zitejs": "0.10.2"
+    "typecheck": "npm run typecheck --workspace apps/forex-trading-portal"
   }
 }
