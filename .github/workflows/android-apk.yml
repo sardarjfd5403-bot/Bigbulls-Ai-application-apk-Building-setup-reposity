@@ -26,7 +26,7 @@ jobs:
         with:
           packages: ''
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+        run: sdkmanager "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" "platform-tools"
       - name: Install monorepo dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Build BIGBULLS frontend
@@ -63,10 +63,10 @@ jobs:
         run: |
           test -f android/variables.gradle
           sed -i 's/minSdkVersion = [0-9][0-9]*/minSdkVersion = 24/' android/variables.gradle
-          sed -i 's/compileSdkVersion = [0-9][0-9]*/compileSdkVersion = 35/' android/variables.gradle
+          sed -i 's/compileSdkVersion = [0-9][0-9]*/compileSdkVersion = 36/' android/variables.gradle
           sed -i 's/targetSdkVersion = [0-9][0-9]*/targetSdkVersion = 35/' android/variables.gradle
           grep -q 'minSdkVersion = 24' android/variables.gradle
-          grep -q 'compileSdkVersion = 35' android/variables.gradle
+          grep -q 'compileSdkVersion = 36' android/variables.gradle
           grep -q 'targetSdkVersion = 35' android/variables.gradle
           echo 'Configured Android 7.0+ through Android 15 compatibility'
       - name: Set Android version from update manifest
