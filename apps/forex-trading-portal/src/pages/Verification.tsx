@@ -93,7 +93,7 @@ export default function Verification() {
         <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600">Verify your identity to help keep your account secure. Enter your legal details exactly as they appear on your identity document.</p>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-600">
           <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-blue-100">Secure document submission</span>
-          <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-blue-100">Manual review by BIGBULLS</span>
+          <span className="rounded-full bg-white px-3 py-1.5 ring-1 ring-blue-100">KYC reviewed by BIGBULLS Global Market Verification Department</span>
         </div>
       </header>
 
