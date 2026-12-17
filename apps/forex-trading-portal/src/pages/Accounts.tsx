@@ -177,7 +177,7 @@ function AccountCard({ a, expanded, onSelect, onToggleTrades }: {
               <Button variant="outline" disabled={mt5Pending} onClick={() => go('/deposit')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowDownToLine className="mr-1.5 h-4 w-4 text-[#0066FF]" /> Deposit
               </Button>
-              <Button variant="outline" disabled={mt5Pending} onClick={() => go('/withdraw') className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
+              <Button variant="outline" disabled={mt5Pending} onClick={() => go('/withdraw')} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
                 <ArrowUpFromLine className="mr-1.5 h-4 w-4 text-slate-600" /> Withdraw
               </Button>
             </> : <Button variant="outline" onClick={() => void adjustDemo()} disabled={demoBusy || mt5Pending} className="h-10 w-full rounded-xl border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800 hover:bg-slate-100 sm:text-sm">
