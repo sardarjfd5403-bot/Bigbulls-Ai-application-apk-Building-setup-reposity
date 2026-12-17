@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 // Retry only safe Supabase Auth requests when the browser reports a transient
 // network failure. Never retry wallet, trading, or other write requests.
-const authNetworkFetch: typeof fetch = async (input, init) => {
+const authNetworkFetch: typeof fetch = Object.assign(async (input: RequestInfo | URL, init?: RequestInit) => {
   const requestUrl = input instanceof Request ? input.url : String(input);
   const isAuthRequest = ['/auth/v1/token', '/auth/v1/user', '/auth/v1/health'].some(path => requestUrl.includes(path));
   if (!isAuthRequest) return fetch(input, init);
@@ -28,7 +28,7 @@ const authNetworkFetch: typeof fetch = async (input, init) => {
   throw new TypeError(
     "Secure login server could not be reached after 3 attempts. Check the device's internet connection, disable VPN or ad-blocking DNS temporarily, and retry.",
   );
-};
+}, { preconnect: fetch.preconnect.bind(fetch) });
 
 // Public Supabase publishable key only. Never put service-role credentials in the APK.
 export const supabase = createClient(
