@@ -1,5 +1,4 @@
 name: BIGBULLS Android APK
-# Rebuild after first-login AppLock watchdog fix
 on:
   workflow_dispatch:
   push:
@@ -36,40 +35,83 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      - name: Set Android 7.0 minimum compatibility
+      - name: Set Android 7.0 minimum compatibility and monotonic version
         run: |
           test -f android/variables.gradle
           sed -i -E 's/minSdkVersion[[:space:]]*=[[:space:]]*[0-9]+/minSdkVersion = 24/' android/variables.gradle
-          grep -qE 'minSdkVersion[[:space:]]*=[[:space:]]*24' android/variables.gradle
-      - name: Verify Android minimum SDK
-        run: grep -n 'minSdkVersion' android/variables.gradle
-      - name: Build installable debug APK
+          python - <<'PY'
+          from pathlib import Path
+          import os, re
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          s,n=re.subn(r'versionCode\\s+\\d+', 'versionCode '+os.environ['GITHUB_RUN_NUMBER'], s, count=1)
+          if not n: raise SystemExit('Unable to set monotonic Android versionCode')
+          p.write_text(s)
+          PY
+          grep -n 'minSdkVersion' android/variables.gradle
+          grep -n 'versionCode' android/app/build.gradle
+      - name: Configure permanent release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || (echo "Missing KEYSTORE_BASE64 secret" && exit 1)
+          test -n "$KEYSTORE_PASSWORD" || (echo "Missing KEYSTORE_PASSWORD secret" && exit 1)
+          test -n "$KEY_ALIAS" || (echo "Missing KEY_ALIAS secret" && exit 1)
+          test -n "$KEY_PASSWORD" || (echo "Missing KEY_PASSWORD secret" && exit 1)
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/bigbulls-release.jks
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('android/app/build.gradle')
+          s=p.read_text()
+          if 'signingConfigs {' not in s:
+              s=s.replace('    buildTypes {', """    signingConfigs {
+              release {
+                  storeFile file('bigbulls-release.jks')
+                  storePassword System.getenv('KEYSTORE_PASSWORD')
+                  keyAlias System.getenv('KEY_ALIAS')
+                  keyPassword System.getenv('KEY_PASSWORD')
+              }
+          }
+
+              buildTypes {""",1)
+          if 'signingConfig signingConfigs.release' not in s:
+              pos=s.find('release {',s.find('buildTypes'))
+              if pos < 0: raise SystemExit('Release buildType not found')
+              pos += len('release {')
+              s=s[:pos]+'\\n            signingConfig signingConfigs.release'+s[pos:]
+          p.write_text(s)
+          PY
+      - name: Build signed release APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
-      - name: Verify APK integrity and package metadata
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --no-daemon
+      - name: Verify signed APK integrity and package metadata
         working-directory: android
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee /tmp/apk-badging.txt
           grep -q "package: name='com.bigbulls.globalmarket'" /tmp/apk-badging.txt
           grep -q "sdkVersion:'24'" /tmp/apk-badging.txt
-      - name: Publish latest public Android APK release
+      - name: Publish permanent-signed APK release
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK_DIR="android/app/build/outputs/apk/debug"
-          cp "${APK_DIR}/app-debug.apk" "${APK_DIR}/BIGBULLS-Android.apk"
-          gh release create "android-build-${GITHUB_RUN_NUMBER}" "${APK_DIR}/BIGBULLS-Android.apk" \
-            --title "BIGBULLS Android Build #${GITHUB_RUN_NUMBER}" \
-            --notes "Installable BIGBULLS Android APK. Built from commit ${GITHUB_SHA}." \
-            --latest
+          cp android/app/build/outputs/apk/release/app-release.apk BIGBULLS-Android.apk
+          TAG="android-build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" BIGBULLS-Android.apk --title "BIGBULLS Android Build #${GITHUB_RUN_NUMBER}" --notes "Permanently signed BIGBULLS Android APK. Build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}." --latest
       - uses: actions/upload-artifact@v4
         with:
-          name: BIGBULLS-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: BIGBULLS-Android-Release-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
