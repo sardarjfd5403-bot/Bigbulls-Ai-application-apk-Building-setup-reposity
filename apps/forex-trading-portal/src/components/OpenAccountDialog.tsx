@@ -10,7 +10,7 @@ const KINDS: { kind: Account['kind']; desc: string; spread: string }[] = [
   { kind: 'Pro', desc: 'Professional trading conditions', spread: 'Pro contract profile' },
   { kind: 'Cent', desc: 'Cent-denominated account balance', spread: 'Cent contract profile' },
 ];
-export const LEVERAGES = [2, 10, 50, 100, 200, 400, 500, 1000, 2000];
+export const LEVERAGES = [100, 200, 500, 1000, 2000];
 
 export default function OpenAccountDialog({ open, onOpenChange, defaultType }: { open: boolean; onOpenChange: (b: boolean) => void; defaultType: 'Real' | 'Demo' }) {
   const t = useTrading();
@@ -21,6 +21,7 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
   const [currency, setCurrency] = useState('USD');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [nickname, setNickname] = useState('');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
@@ -47,8 +48,9 @@ export default function OpenAccountDialog({ open, onOpenChange, defaultType }: {
           <label className="text-xs font-semibold">Trading password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={password} onChange={e=>setPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" placeholder="10+ chars, upper/lower & number" /></label>
           <label className="text-xs font-semibold">Confirm password<input type="password" autoComplete="new-password" minLength={10} maxLength={64} value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" /></label>
         </div>
+        <label className="text-xs font-semibold">Account nickname (optional)<input value={nickname} maxLength={40} onChange={e=>setNickname(e.target.value)} className="mt-1 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" placeholder="e.g. Gold Scalping" /></label>
         <p className="text-xs text-muted-foreground">This creates your future MT5 login. The trading password is securely hashed. MT5 terminal access activates after backend connection.</p>
-        <DialogFooter><Button disabled={password!==confirmPassword||password.length<10||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)} onClick={() => { t.openAccount({ type, kind, platform: 'BigBulls Terminal', leverage: Number(lev), currency, password }); onOpenChange(false); setPassword(''); setConfirmPassword(''); }}>Create account</Button></DialogFooter>
+        <DialogFooter><Button disabled={password!==confirmPassword||password.length<10||!/[A-Z]/.test(password)||!/[a-z]/.test(password)||!/[0-9]/.test(password)} onClick={() => { t.openAccount({ type, kind, platform: 'BigBulls Terminal', leverage: Number(lev), currency, password, nickname }); onOpenChange(false); setPassword(''); setConfirmPassword(''); }}>Create account</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
