@@ -59,6 +59,23 @@ jobs:
                   s = s.replace('<application', f'    {tag}\n    <application', 1)
           p.write_text(s)
           PY
+      - name: Set Android compatibility range
+        run: |
+          python - <<'PY
+          from pathlib import Path
+          import re
+          p = Path('android/variables.gradle')
+          if not p.exists():
+              raise SystemExit('Capacitor Android variables.gradle missing')
+          s = p.read_text()
+          s, n1 = re.subn(r'minSdkVersion\s*=\s*\d+', 'minSdkVersion = 24', s, count=1)
+          s, n2 = re.subn(r'compileSdkVersion\s*=\s*\d+', 'compileSdkVersion = 35', s, count=1)
+          s, n3 = re.subn(r'targetSdkVersion\s*=\s*\d+', 'targetSdkVersion = 35', s, count=1)
+          if not (n1 and n2 and n3):
+              raise SystemExit('Could not safely set Android SDK compatibility values')
+          p.write_text(s)
+          print('Configured Android 7.0+ through Android 15 compatibility')
+          PY
       - name: Set Android version from update manifest
         run: |
           python - <<'PY'
