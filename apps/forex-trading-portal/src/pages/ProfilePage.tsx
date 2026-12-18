@@ -42,6 +42,7 @@ export default function ProfilePage() {
 
 function PersonalInfo() {
   const p = usePortal(); const { user } = useAuth();
+  const [saving, setSaving] = useState(false);
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<Pick<P, 'firstName' | 'lastName' | 'phone' | 'country'>>({ resolver: zodResolver(schema), defaultValues: { firstName: p.profile.firstName, lastName: p.profile.lastName, phone: p.profile.phone, country: p.profile.country } });
   useEffect(() => { reset({ firstName: p.profile.firstName, lastName: p.profile.lastName, phone: p.profile.phone, country: p.profile.country }); }, [p.profile, reset]);
   const F = (name: 'firstName' | 'lastName' | 'phone', label: string, ph?: string) => (
@@ -52,7 +53,7 @@ function PersonalInfo() {
   );
   return (
     <Card className="max-w-2xl p-6">
-      <form onSubmit={handleSubmit(async (v) => { try { await bigbullsBackend.updateProfile({full_name:(v.firstName+' '+v.lastName).trim(),country:v.country,phone:v.phone}); p.saveProfile({ ...p.profile, ...v }); toast.success('Profile saved to BIGBULLS account'); } catch(e:any) { toast.error(e.message || 'Profile update failed'); } })} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={handleSubmit(async (v) => { if (saving) return; setSaving(true); try { const saved = await bigbullsBackend.updateProfile({full_name:(v.firstName+' '+v.lastName).trim(),country:v.country,phone:v.phone.trim()}); p.saveProfile({ ...p.profile, ...v, phone: saved.phone || v.phone.trim() }); toast.success('Profile saved to BIGBULLS account'); } catch(e:any) { toast.error(e.message || 'Profile update failed'); } finally { setSaving(false); } })} className="grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2 text-xs font-semibold">Email<div className="mt-1 rounded-md border bg-muted px-3 py-2 text-sm">{user?.email}</div></div>
         {F('firstName', 'First name')}{F('lastName', 'Last name')}
         {F('phone', 'Phone', '+92 300 1234567')}
@@ -60,7 +61,7 @@ function PersonalInfo() {
           <Select value={watch('country')} onValueChange={(v) => setValue('country', v)}><SelectTrigger className="mt-1"><SelectValue /></SelectTrigger>
             <SelectContent>{COUNTRIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select>
         </label>
-        <div className="sm:col-span-2"><Button type="submit">Save changes</Button></div>
+        <div className="sm:col-span-2"><Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button></div>
       </form>
     </Card>
   );
