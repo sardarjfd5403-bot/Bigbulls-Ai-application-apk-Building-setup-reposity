@@ -150,8 +150,23 @@ export const bigbullsBackend = {
 
   async updateProfile(input:{full_name:string;country:string;phone:string}) {
     const user=await requireUser();
-    const {data,error}=await supabase.from('profiles').update({...input,updated_at:new Date().toISOString()}).eq('id',user.id).select('id,full_name,email,country,phone').single();
-    if(error)throw error;return data;
+    const payload={
+      id:user.id,
+      email:user.email || null,
+      full_name:input.full_name.trim(),
+      country:input.country.trim(),
+      phone:input.phone.trim(),
+      updated_at:new Date().toISOString(),
+    };
+    // Upsert makes profile saving reliable for accounts whose profile row was
+    // not created during signup; on existing rows it updates the same record.
+    const {data,error}=await supabase.from('profiles')
+      .upsert(payload,{onConflict:'id'})
+      .select('id,full_name,email,country,phone')
+      .single();
+    if(error)throw new Error(`Profile save failed: ${error.message}`);
+    if(!data?.id)throw new Error('Profile save was not confirmed by the server. Please retry.');
+    return data;
   },
 
   async profile() {
