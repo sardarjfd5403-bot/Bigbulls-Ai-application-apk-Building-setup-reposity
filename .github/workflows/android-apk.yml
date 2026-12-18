@@ -177,6 +177,7 @@ jobs:
           test "$PREVIOUS_CERT" = "$CURRENT_CERT"
           echo "Previous and new APK use the same permanent signing certificate; in-place upgrade signing compatibility confirmed."
       - name: Verify install and in-place upgrade on Android 13 (non-blocking smoke test)
+        timeout-minutes: 4
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         env:
