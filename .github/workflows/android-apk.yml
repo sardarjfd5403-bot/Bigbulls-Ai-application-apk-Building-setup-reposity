@@ -161,10 +161,11 @@ jobs:
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 8
-          echo "$BADGING" | grep -q "versionCode='516'"
+          EXPECTED_BUILD="$(python -c "import json; print(json.load(open('../app-update.json'))['build'])")"
+          echo "$BADGING" | grep -q "versionCode='$EXPECTED_BUILD'"
           echo "$BADGING" | grep -q "sdkVersion:'24'"
           echo "$BADGING" | grep -q "targetSdkVersion:'35'"
-          echo "APK integrity, alignment, signature, versionCode 516 and Android 7+ compatibility checks passed."
+          echo "APK integrity, alignment, signature, versionCode $EXPECTED_BUILD and Android 7+ compatibility checks passed."
       - uses: actions/upload-artifact@v4
         with:
           name: BIGBULLS-Android-Release-APK
