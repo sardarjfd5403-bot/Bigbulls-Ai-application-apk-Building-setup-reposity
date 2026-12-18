@@ -2,5 +2,6 @@
   "version": "3.39.5",
   "build": 525,
   "mandatory": false,
-  "apkUrl": "https://github.com/sardarjfd5403-bot/Bigbulls-Ai-application-apk-Building-setup-reposity/releases/latest/download/BIGBULLS-Android.apk"
+  "apkUrl": "https://github.com/sardarjfd5403-bot/Bigbulls-Ai-application-apk-Building-setup-reposity/releases/latest/download/BIGBULLS-Android.apk",
+  "buildNote": "Build 525 rerun: emulator install verification shell-scope fix"
 }
