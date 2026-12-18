@@ -202,26 +202,8 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-animations: true
-          script: |
-            set -euo pipefail
-            APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"
-            PACKAGE="com.bigbulls.globalmarket"
-            test -s "$APK"
-            echo "Installing newly built APK from: $APK"
-            adb install /tmp/BIGBULLS-previous.apk
-            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"
-            adb shell pm path "$PACKAGE"
-            adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=525|versionName=3.39.5"
-            adb shell monkey -p "$PACKAGE" 1
-            for attempt in $(seq 1 20); do
-              if adb shell pidof "$PACKAGE" >/dev/null 2>&1; then
-                echo "BIGBULLS process started successfully after upgrade"
-                exit 0
-              fi
-              sleep 2
-            done
-            adb logcat -d -t 500
-            exit 1
+          script: >-
+            bash -euo pipefail -c 'APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"; PACKAGE="com.bigbulls.globalmarket"; test -s "$APK"; echo "Installing newly built APK from: $APK"; adb install /tmp/BIGBULLS-previous.apk; adb install -r "$APK"; adb shell pm path "$PACKAGE"; adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=525|versionName=3.39.5"; adb shell monkey -p "$PACKAGE" 1; for attempt in $(seq 1 20); do if adb shell pidof "$PACKAGE" >/dev/null 2>&1; then echo "BIGBULLS process started successfully after upgrade"; exit 0; fi; sleep 2; done; adb logcat -d -t 500; exit 1'
       - uses: actions/upload-artifact@v4
         with:
           name: BIGBULLS-Android-Release-APK
