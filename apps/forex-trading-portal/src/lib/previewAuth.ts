@@ -8,36 +8,42 @@ export function useAuth() {
 
   useEffect(() => {
     let alive = true;
-    const bootTimeout = window.setTimeout(() => {
-      if (alive) setLoading(false);
-    }, 7000);
+    let authEventReceived = false;
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    // Subscribe before reading storage so a fresh sign-in/refresh event cannot
+    // be overwritten by a slower, stale getSession() response.
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!alive) return;
+      authEventReceived = true;
+      // SIGNED_OUT is emitted for an actual Supabase sign-out. Backgrounding
+      // the Android activity or navigating back must never call signOut().
       setUser(session?.user ?? null);
       setLoading(false);
-      window.clearTimeout(bootTimeout);
     });
 
     void supabase.auth.getSession()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (error) console.warn('BIGBULLS session restore:', error.message);
-        setUser(data.session?.user ?? null);
+        if (error) {
+          // A transient restore/network error is not proof that the user logged
+          // out. Keep any session already delivered by the auth listener.
+          console.warn('BIGBULLS session restore temporarily unavailable:', error.message);
+          setLoading(false);
+          return;
+        }
+        if (!authEventReceived) setUser(data.session?.user ?? null);
         setLoading(false);
-        window.clearTimeout(bootTimeout);
       })
       .catch((error: unknown) => {
         if (!alive) return;
-        console.warn('BIGBULLS session restore failed; showing sign-in:', error);
-        setUser(null);
+        // Do not clear a previously restored user because the WebView briefly
+        // lost connectivity while resuming from Android background.
+        console.warn('BIGBULLS session restore temporarily unavailable:', error);
         setLoading(false);
-        window.clearTimeout(bootTimeout);
       });
 
     return () => {
       alive = false;
-      window.clearTimeout(bootTimeout);
       listener.subscription.unsubscribe();
     };
   }, []);
