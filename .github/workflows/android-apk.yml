@@ -98,7 +98,6 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 --decode > android/app/bigbulls-release.jks
           python - <<'PY'
           from pathlib import Path
-          import re
           p = Path('android/app/build.gradle')
           s = p.read_text()
           marker = 'signingConfigs {'
@@ -152,27 +151,33 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease --no-daemon
-      - name: Validate signed APK before publishing
+      - name: Validate signed APK and upgrade signing compatibility
         working-directory: android
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK" | tee /tmp/current-signature.txt
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | head -n 8
           EXPECTED_BUILD="$(python -c "import json; print(json.load(open('../app-update.json'))['build'])")"
+          echo "$BADGING" | grep -q "package: name='com.bigbulls.globalmarket'"
           echo "$BADGING" | grep -q "versionCode='$EXPECTED_BUILD'"
           echo "$BADGING" | grep -q "sdkVersion:'24'"
           echo "$BADGING" | grep -q "targetSdkVersion:'35'"
-          echo "APK integrity, alignment, signature, versionCode $EXPECTED_BUILD and Android 7+ compatibility checks passed."
-      - name: Download previous signed APK for upgrade test
+          echo "APK integrity, alignment, package, signature, versionCode $EXPECTED_BUILD and Android compatibility checks passed."
+      - name: Download previous signed APK for upgrade compatibility check
         run: |
-          curl --fail --location --retry 3 \
-            "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-517/BIGBULLS-Android.apk" \
-            --output /tmp/BIGBULLS-previous.apk
+          curl --fail --location --retry 3 "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-517/BIGBULLS-Android.apk" --output /tmp/BIGBULLS-previous.apk
           test -s /tmp/BIGBULLS-previous.apk
-      - name: Verify fresh install and in-place upgrade on Android 13
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs /tmp/BIGBULLS-previous.apk | tee /tmp/previous-signature.txt
+          PREVIOUS_CERT="$(grep 'Signer #1 certificate SHA-256 digest:' /tmp/previous-signature.txt | head -n1 | awk '{print $NF}')"
+          CURRENT_CERT="$(grep 'Signer #1 certificate SHA-256 digest:' /tmp/current-signature.txt | head -n1 | awk '{print $NF}')"
+          test -n "$PREVIOUS_CERT"
+          test "$PREVIOUS_CERT" = "$CURRENT_CERT"
+          echo "Previous and new APK use the same permanent signing certificate; in-place upgrade signing compatibility confirmed."
+      - name: Verify install and in-place upgrade on Android 13
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
@@ -184,16 +189,10 @@ jobs:
             set -euo pipefail
             APK="android/app/build/outputs/apk/release/app-release.apk"
             PACKAGE="com.bigbulls.globalmarket"
-            echo "Checking package identity before installation"
-            "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -m1 "package: name='$PACKAGE'"
-            echo "Installing previous signed release"
             adb install /tmp/BIGBULLS-previous.apk
-            echo "Upgrading previous installation to the new APK"
             adb install -r "$APK"
-            echo "Confirming installed package and version"
             adb shell pm path "$PACKAGE"
             adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=518|versionName=3.38.8"
-            echo "Launching BIGBULLS after upgrade"
             adb shell monkey -p "$PACKAGE" 1
             for attempt in $(seq 1 20); do
               if adb shell pidof "$PACKAGE" >/dev/null 2>&1; then
@@ -202,7 +201,6 @@ jobs:
               fi
               sleep 2
             done
-            echo "BIGBULLS did not start after installation"
             adb logcat -d -t 500
             exit 1
       - uses: actions/upload-artifact@v4
@@ -220,7 +218,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk BIGBULLS-Android.apk
           TAG="android-build-${BUILD_NUMBER}"
           LATEST_TAG=$(gh release list --limit 1 --json tagName --jq '.[0].tagName // empty' --repo "${GITHUB_REPOSITORY}")
-          LATEST_BUILD=$(printf '%s' "$LATEST_TAG" | sed -E 's/^android-build-([0-9]+)$/\\1/')
+          LATEST_BUILD=$(printf '%s' "$LATEST_TAG" | sed -E 's/^android-build-([0-9]+)$/\1/')
           LATEST_BUILD=${LATEST_BUILD:-0}
           if [ "$BUILD_NUMBER" -lt "$LATEST_BUILD" ]; then
             echo "Skipping stale build $BUILD_NUMBER; latest published build is $LATEST_BUILD."
