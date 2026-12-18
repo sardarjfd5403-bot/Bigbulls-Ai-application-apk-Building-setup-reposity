@@ -183,6 +183,7 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
+          emulator-boot-timeout: 1200
           disable-animations: true
           script: |
             set -euo pipefail
@@ -224,15 +225,7 @@ jobs:
             exit 0
           fi
           if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
-            EXISTING_TARGET=$(gh release view "$TAG" --json targetCommitish --jq '.targetCommitish' --repo "${GITHUB_REPOSITORY}")
-            if [ "$EXISTING_TARGET" != "$GITHUB_SHA" ]; then
-              if git merge-base --is-ancestor "$EXISTING_TARGET" "$GITHUB_SHA"; then
-                gh release edit "$TAG" --target "$GITHUB_SHA" --repo "${GITHUB_REPOSITORY}"
-              else
-                echo "Skipping stale commit $GITHUB_SHA; release already targets newer commit $EXISTING_TARGET."
-                exit 0
-              fi
-            fi
+            echo "Uploading the newly signed APK to the existing release without retargeting its tag."
             gh release upload "$TAG" BIGBULLS-Android.apk --clobber --repo "${GITHUB_REPOSITORY}"
           else
             gh release create "$TAG" BIGBULLS-Android.apk \
