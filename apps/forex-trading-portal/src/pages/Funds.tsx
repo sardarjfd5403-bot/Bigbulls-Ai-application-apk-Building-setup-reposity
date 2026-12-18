@@ -81,7 +81,8 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
  const submit=async()=>{
   const usdValue=Number(usd);
   if((mode==='Deposit'&&!selected)||(mode==='Withdrawal'&&!withdrawMethod)||!accountId||!Number.isFinite(usdValue)||usdValue<0.01){toast.error('Select a withdrawal method, Real account, and valid USD amount.');return;}
-  if(mode==='Withdrawal'&&usdValue>Number(real.find(a=>a.id===accountId)?.balance||0)){toast.error('Withdrawal amount cannot exceed your available Real account balance.');return;}\n  if(mode==='Withdrawal'){const rail=await supabase.from('cashier_methods').select('id').eq('method_key',withdrawMethod).eq('is_enabled',true).eq('coming_soon',false).maybeSingle();if(rail.error){toast.error(rail.error.message);return;}if(!rail.data){toast.error('This withdrawal method is not yet enabled by BIGBULLS Admin.');return;}}
+  if(mode==='Withdrawal'&&usdValue>Number(real.find(a=>a.id===accountId)?.balance||0)){toast.error('Withdrawal amount cannot exceed your available Real account balance.');return;}
+  if(mode==='Withdrawal'){const rail=await supabase.from('cashier_methods').select('id').eq('method_key',withdrawMethod).eq('is_enabled',true).eq('coming_soon',false).maybeSingle();if(rail.error){toast.error(rail.error.message);return;}if(!rail.data){toast.error('This withdrawal method is not yet enabled by BIGBULLS Admin.');return;}}
   if(selectedMethod&&usdValue<Number(selectedMethod.min_amount_usd)){toast.error('Minimum deposit is $'+Number(selectedMethod.min_amount_usd).toFixed(2)+'.');return;}
   if(selectedMethod&&selectedMethod.max_amount_usd!==null&&usdValue>Number(selectedMethod.max_amount_usd)){toast.error('Maximum deposit is $'+Number(selectedMethod.max_amount_usd).toFixed(2)+'.');return;}
   const isCrypto=mode==='Withdrawal'||(selected as DepositMethod).method_type==='crypto';
