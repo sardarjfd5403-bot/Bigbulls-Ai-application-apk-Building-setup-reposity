@@ -187,7 +187,7 @@ export const bigbullsBackend = {
     return data;
   },
 
-  async createDepositIntent(input:{method_key:string;account_id:string;amount_usd:number;amount_crypto:number;tx_hash:string;proof_path:string;idempotency_key:string;client_metadata?:Record<string,unknown>}) {
+  async createDepositIntent(input:{method_key:string;account_id:string;amount_usd:number;amount_crypto:number;tx_hash:string|null;proof_path:string;idempotency_key:string;client_metadata?:Record<string,unknown>}) {
     await requireUser();
     const {data,error}=await supabase.rpc('create_deposit_intent',{
       p_method_key:input.method_key,p_account_id:input.account_id,p_amount_usd:input.amount_usd,
