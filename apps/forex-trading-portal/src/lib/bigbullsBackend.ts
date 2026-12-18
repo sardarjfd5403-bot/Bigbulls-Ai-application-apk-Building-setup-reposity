@@ -187,14 +187,6 @@ export const bigbullsBackend = {
     return data;
   },
 
-  async depositMethodSettings() {
-    const { data, error } = await supabase.from('cashier_methods')
-      .select('id,method_key,display_name,category,asset,network,admin_deposit_address,admin_account_title,admin_iban_or_handle,qr_payload,logo_url,fallback_icon,instructions,min_amount_usd,max_amount_usd,fee_type,fee_value,is_enabled,coming_soon,sort_order')
-      .eq('is_enabled', true).eq('coming_soon', false).order('sort_order').order('display_name');
-    if (error) throw error;
-    return (data || []).map((m:any)=>({...m,method_type:m.category==='crypto'?'crypto':'fiat',destination_details:m.admin_deposit_address||m.admin_iban_or_handle||'',account_title:m.admin_account_title,account_number:m.admin_iban_or_handle,active_app:m.is_enabled}));
-  },
-
   async createDepositIntent(input:{method_key:string;account_id:string;amount_usd:number;amount_crypto:number;tx_hash:string;proof_path:string;idempotency_key:string;client_metadata?:Record<string,unknown>}) {
     await requireUser();
     const {data,error}=await supabase.rpc('create_deposit_intent',{
@@ -209,14 +201,6 @@ export const bigbullsBackend = {
     await requireUser();
     const {data,error}=await supabase.rpc('create_withdrawal_intent',{p_transaction_id:transactionId,p_idempotency_key:idempotencyKey});
     if(error)throw error;return data;
-  },
-
-  async cryptoWallets() {
-    const { data, error } = await supabase.from('crypto_wallets')
-      .select('id,asset,network,label,address,active')
-      .eq('active', true).order('asset');
-    if (error) throw error;
-    return data || [];
   },
 
   async walletTransactions() {
@@ -413,7 +397,7 @@ export const bigbullsBackend = {
 
   async submitWalletTransaction(input: {
     account_id: string; kind: 'deposit'|'withdrawal'; asset: string; network: string;
-    destination_address: string; amount_crypto: number; amount_usd: number; tx_hash?: string; proof_path?: string; withdrawal_method?: 'bank_transfer'|'crypto'|'binance_pay'|'okx'|'skrill'; withdrawal_method_label?: string; withdrawal_details?: Record<string,string>; idempotency_key?: string;
+    destination_address: string; amount_crypto: number; amount_usd: number; tx_hash?: string; proof_path?: string; withdrawal_method?: string; withdrawal_method_label?: string; withdrawal_details?: Record<string,string>; idempotency_key?: string;
   }) {
     const user = await requireUser();
     const { data, error } = await supabase.from('wallet_transactions')
