@@ -26,6 +26,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
  const [usd,setUsd]=useState('');
  const [crypto,setCrypto]=useState('');
  const [txid,setTxid]=useState('');
+ const [depositIdempotencyKey,setDepositIdempotencyKey]=useState('');
  const [destination,setDestination]=useState('');
  const [otp,setOtp]=useState('');
  const [otpTxn,setOtpTxn]=useState('');
@@ -85,7 +86,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
   if(selectedMethod&&usdValue<Number(selectedMethod.min_amount_usd)){toast.error('Minimum deposit is $'+Number(selectedMethod.min_amount_usd).toFixed(2)+'.');return;}
   if(selectedMethod&&selectedMethod.max_amount_usd!==null&&usdValue>Number(selectedMethod.max_amount_usd)){toast.error('Maximum deposit is $'+Number(selectedMethod.max_amount_usd).toFixed(2)+'.');return;}
   const isCrypto=mode==='Withdrawal'||(selected as DepositMethod).method_type==='crypto';
-  if(mode==='Deposit'&&(!(Number(crypto)>0)||txid.trim().length<=10)){toast.error('Enter the paid amount and a valid bank reference / blockchain TXID.');return;}
+  if(mode==='Deposit'&&(!(Number(crypto)>0)||(isCrypto&&txid.trim().length<=10))){toast.error('Enter the paid amount and '+(isCrypto?'a valid blockchain TXID.':'valid payment amount.'));return;}
   if(mode==='Withdrawal'&&selectedWithdrawalMethod?.category==='crypto'&&(!Number.isFinite(Number(crypto))||Number(crypto)<=0||String(withdrawalDetails.wallet_address||destination).trim().length<=10)){toast.error('Enter a valid crypto amount and destination address.');return;}
   if(mode==='Withdrawal'&&selectedWithdrawalMethod?.category!=='crypto'&&Object.values(withdrawalDetails).filter(v=>String(v).trim()).length<2){toast.error('Complete the beneficiary details for your selected payout method.');return;}
   if(mode==='Deposit'&&!isCrypto&&!(Number(crypto)>0)){toast.error('Enter the amount paid in the payment currency.');return;}
@@ -108,13 +109,14 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
    const payload:any={account_id:accountId,kind:mode.toLowerCase(),asset,network,destination_address:address,amount_crypto:cryptoAmount,amount_usd:usdValue,client_metadata:{source:'android-webview',user_agent:navigator.userAgent}};
    if(mode==='Withdrawal'){payload.withdrawal_method=withdrawMethod;payload.withdrawal_method_label=(cashierMethods.find(m=>m.method_key===withdrawMethod)?.display_name||withdrawMethod);payload.withdrawal_details=withdrawalDetails;}
    if(mode==='Deposit'){
-    if(isCrypto)payload.tx_hash=txid.trim();
-    else payload.tx_hash=String(txid||'').trim()||null;
+    payload.tx_hash=isCrypto?txid.trim():null;
+    if(!isCrypto)payload.client_metadata.payment_reference=String(txid||'').trim()||null;
     if(proofPath)payload.proof_path=proofPath;
    }
-   const created=mode==='Deposit'?await bigbullsBackend.createDepositIntent({method_key:method.method_key,account_id:accountId,amount_usd:usdValue,amount_crypto:cryptoAmount,tx_hash:txid.trim(),proof_path:proofPath||'',idempotency_key:window.crypto.randomUUID(),client_metadata:{source:'android-webview',user_agent:navigator.userAgent}}):await bigbullsBackend.submitWalletTransaction({...payload,idempotency_key:window.crypto.randomUUID()} as any);
+   const depositKey=depositIdempotencyKey||window.crypto.randomUUID();if(mode==='Deposit'&&!depositIdempotencyKey)setDepositIdempotencyKey(depositKey);
+   const created=mode==='Deposit'?await bigbullsBackend.createDepositIntent({method_key:method.method_key,account_id:accountId,amount_usd:usdValue,amount_crypto:cryptoAmount,tx_hash:isCrypto?txid.trim():null,proof_path:proofPath||'',idempotency_key:depositKey,client_metadata:{source:'android-webview',user_agent:navigator.userAgent,payment_reference:!isCrypto?(String(txid||'').trim()||null):null}}):await bigbullsBackend.submitWalletTransaction({...payload,idempotency_key:window.crypto.randomUUID()} as any);
    if(mode==='Withdrawal'){setOtpTxn(created.id);setOtp('');setOtpVerified(false);try{await bigbullsBackend.requestWithdrawalOtp(created.id);toast.success('Withdrawal request '+String((created as any).invoice_id||(created as any).id)+' saved. Email OTP sent to your registered email.');}catch(otpError:any){toast.error((otpError?.message||'OTP email could not be sent')+'. Your request is saved but cannot be approved until OTP is verified. Use Resend OTP below.');}}
-   else {setReceipt({id:(created as any).invoice_id||(created as any).id,kind:'Deposit',amount:usd,asset:selectedMethod?.asset||'USD',method:selectedMethod?.display_name,status:'Pending Admin review'});toast.success('Deposit request sent for admin review.');}
+   else {setReceipt({id:(created as any).invoice_id||(created as any).id,kind:'Deposit',amount:usd,asset:selectedMethod?.asset||'USD',method:selectedMethod?.display_name,status:'Pending Admin review'});setDepositIdempotencyKey('');toast.success('Deposit request sent for admin review.');}
    setUsd('');setCrypto('');setTxid('');setDestination('');setProof(null);setWithdrawalDetails({});await reload();
   }catch(e:any){toast.error(e.message||'Payment request failed');}
   finally{setBusy(false);}
