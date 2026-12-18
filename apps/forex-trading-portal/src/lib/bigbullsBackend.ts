@@ -188,11 +188,27 @@ export const bigbullsBackend = {
   },
 
   async depositMethodSettings() {
-    const { data, error } = await supabase.from('deposit_method_settings')
-      .select('id,method_key,display_name,method_type,crypto_wallet_id,asset,network,destination_details,account_title,account_number,logo_url,instructions,min_amount_usd,max_amount_usd,active_app,sort_order')
-      .eq('active_app', true).order('sort_order').order('display_name');
+    const { data, error } = await supabase.from('cashier_methods')
+      .select('id,method_key,display_name,category,asset,network,admin_deposit_address,admin_account_title,admin_iban_or_handle,qr_payload,logo_url,fallback_icon,instructions,min_amount_usd,max_amount_usd,fee_type,fee_value,is_enabled,coming_soon,sort_order')
+      .eq('is_enabled', true).eq('coming_soon', false).order('sort_order').order('display_name');
     if (error) throw error;
-    return data || [];
+    return (data || []).map((m:any)=>({...m,method_type:m.category==='crypto'?'crypto':'fiat',destination_details:m.admin_deposit_address||m.admin_iban_or_handle||'',account_title:m.admin_account_title,account_number:m.admin_iban_or_handle,active_app:m.is_enabled}));
+  },
+
+  async createDepositIntent(input:{method_key:string;account_id:string;amount_usd:number;amount_crypto:number;tx_hash:string;proof_path:string;idempotency_key:string;client_metadata?:Record<string,unknown>}) {
+    await requireUser();
+    const {data,error}=await supabase.rpc('create_deposit_intent',{
+      p_method_key:input.method_key,p_account_id:input.account_id,p_amount_usd:input.amount_usd,
+      p_amount_crypto:input.amount_crypto,p_tx_hash:input.tx_hash,p_proof_path:input.proof_path,
+      p_idempotency_key:input.idempotency_key,p_client_metadata:input.client_metadata||{}
+    });
+    if(error)throw error;return data;
+  },
+
+  async finalizeWithdrawalIntent(transactionId:string,idempotencyKey:string) {
+    await requireUser();
+    const {data,error}=await supabase.rpc('create_withdrawal_intent',{p_transaction_id:transactionId,p_idempotency_key:idempotencyKey});
+    if(error)throw error;return data;
   },
 
   async cryptoWallets() {
