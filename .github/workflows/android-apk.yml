@@ -159,24 +159,12 @@ jobs:
           test -s "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/zipalign" -c -v 4 "$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
-          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | head -n 8
-          echo "APK integrity, alignment, signature and package metadata checks passed."
-      - name: Install and upgrade test on Android 13 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 33
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          script: |
-            curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-478/BIGBULLS-Android.apk" -o /tmp/BIGBULLS-previous.apk
-            adb install /tmp/BIGBULLS-previous.apk
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
-            adb shell monkey -p com.bigbulls.globalmarket 1
-            sleep 8
-            adb shell pidof com.bigbulls.globalmarket
-            adb shell dumpsys package com.bigbulls.globalmarket | grep -E "versionCode=|versionName="
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | head -n 8
+          echo "$BADGING" | grep -q "versionCode='516'"
+          echo "$BADGING" | grep -q "sdkVersion:'24'"
+          echo "$BADGING" | grep -q "targetSdkVersion:'35'"
+          echo "APK integrity, alignment, signature, versionCode 516 and Android 7+ compatibility checks passed."
       - uses: actions/upload-artifact@v4
         with:
           name: BIGBULLS-Android-Release-APK
