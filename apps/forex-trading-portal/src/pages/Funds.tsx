@@ -54,7 +54,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
   if(rails.error)throw rails.error;
   const registry=(rails.data||[]) as CashierMethod[];
   setCashierMethods(registry);
-  const mapped:DepositMethod[]=registry.map(m=>({id:m.id,method_key:m.method_key,display_name:m.display_name,method_type:m.category==='crypto'?'crypto':'fiat',crypto_wallet_id:null,asset:m.asset||'USD',network:m.network||m.category,logo_url:m.logo_url,instructions:m.instructions,destination_details:m.admin_deposit_address||m.admin_iban_or_handle||'',account_title:m.admin_account_title,account_number:m.admin_iban_or_handle,instructions:m.instructions,min_amount_usd:Number(m.min_amount_usd||1),max_amount_usd:m.max_amount_usd===null?null:Number(m.max_amount_usd),active_app:m.is_enabled&&!m.coming_soon,sort_order:m.sort_order}));
+  const mapped:DepositMethod[]=registry.map(m=>({id:m.id,method_key:m.method_key,display_name:m.display_name,method_type:m.category==='crypto'?'crypto':'fiat',crypto_wallet_id:null,asset:m.asset||'USD',network:m.network||m.category,logo_url:m.logo_url,destination_details:m.admin_deposit_address||m.admin_iban_or_handle||'',account_title:m.admin_account_title,account_number:m.admin_iban_or_handle,instructions:m.instructions,min_amount_usd:Number(m.min_amount_usd||1),max_amount_usd:m.max_amount_usd===null?null:Number(m.max_amount_usd),active_app:m.is_enabled&&!m.coming_soon,sort_order:m.sort_order}));
   setMethods(mapped);
   setWallets(registry.map(m=>({id:m.id,asset:m.asset||'USDT',network:m.network||m.category,label:m.display_name,address:m.admin_deposit_address||m.admin_iban_or_handle||'',active:m.is_enabled&&!m.coming_soon})));
   if(!walletId&&registry[0])setWalletId(registry[0].id);
