@@ -170,7 +170,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-            curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-295/BIGBULLS-Android.apk" -o /tmp/BIGBULLS-previous.apk
+            curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-478/BIGBULLS-Android.apk" -o /tmp/BIGBULLS-previous.apk
             adb install /tmp/BIGBULLS-previous.apk
             adb install -r android/app/build/outputs/apk/release/app-release.apk
             adb shell monkey -p com.bigbulls.globalmarket 1
