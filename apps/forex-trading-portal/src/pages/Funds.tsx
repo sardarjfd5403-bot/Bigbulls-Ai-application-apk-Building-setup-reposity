@@ -110,7 +110,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
     else payload.tx_hash=String(txid||'').trim()||null;
     if(proofPath)payload.proof_path=proofPath;
    }
-   const created=mode==='Deposit'?await bigbullsBackend.createDepositIntent({method_key:method.method_key,account_id:accountId,amount_usd:usdValue,amount_crypto:cryptoAmount,tx_hash:txid.trim(),proof_path:proofPath||'',idempotency_key:crypto.randomUUID(),client_metadata:{source:'android-webview',user_agent:navigator.userAgent}}):await bigbullsBackend.submitWalletTransaction({...payload,idempotency_key:crypto.randomUUID()} as any);
+   const created=mode==='Deposit'?await bigbullsBackend.createDepositIntent({method_key:method.method_key,account_id:accountId,amount_usd:usdValue,amount_crypto:cryptoAmount,tx_hash:txid.trim(),proof_path:proofPath||'',idempotency_key:window.crypto.randomUUID(),client_metadata:{source:'android-webview',user_agent:navigator.userAgent}}):await bigbullsBackend.submitWalletTransaction({...payload,idempotency_key:window.crypto.randomUUID()} as any);
    if(mode==='Withdrawal'){setOtpTxn(created.id);setOtp('');try{await bigbullsBackend.requestWithdrawalOtp(created.id);toast.success('Withdrawal request '+String((created as any).invoice_id||(created as any).id)+' saved. Email OTP sent to your registered email.');}catch(otpError:any){toast.error((otpError?.message||'OTP email could not be sent')+'. Your request is saved but cannot be approved until OTP is verified. Use Resend OTP below.');}}
    else toast.success('Deposit request sent for admin review.');
    setUsd('');setCrypto('');setTxid('');setDestination('');setProof(null);setWithdrawalDetails({});await reload();
@@ -118,7 +118,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
   finally{setBusy(false);}
  };
  const sendOtp=async()=>{if(!otpTxn)return;setBusy(true);try{await bigbullsBackend.requestWithdrawalOtp(otpTxn);toast.success('Email OTP sent.');}catch(e:any){toast.error((e?.message||'OTP email could not be sent')+'. Your withdrawal request is already saved; retry OTP below.');}finally{setBusy(false);}};
- const verify=async()=>{if(!/^\d{6}$/.test(otp)){toast.error('Enter the 6-digit OTP.');return;}setBusy(true);try{await bigbullsBackend.verifyWithdrawalOtp(otpTxn,otp);await bigbullsBackend.finalizeWithdrawalIntent(otpTxn,crypto.randomUUID());setOtpTxn('');setOtp('');toast.success('OTP verified. Funds reserved and withdrawal sent to manual Admin payout queue.');await reload();}catch(e:any){toast.error(e.message||'OTP verification failed');}finally{setBusy(false);}};
+ const verify=async()=>{if(!/^\d{6}$/.test(otp)){toast.error('Enter the 6-digit OTP.');return;}setBusy(true);try{await bigbullsBackend.verifyWithdrawalOtp(otpTxn,otp);await bigbullsBackend.finalizeWithdrawalIntent(otpTxn,window.crypto.randomUUID());setOtpTxn('');setOtp('');toast.success('OTP verified. Funds reserved and withdrawal sent to manual Admin payout queue.');await reload();}catch(e:any){toast.error(e.message||'OTP verification failed');}finally{setBusy(false);}};
  const cryptoMode=mode==='Withdrawal'||(selectedMethod?.method_type==='crypto');
  const destinationText=selectedMethod?.method_type==='crypto'
   ? selectedMethod.destination_details
