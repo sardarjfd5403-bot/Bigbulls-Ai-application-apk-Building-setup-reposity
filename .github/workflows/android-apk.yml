@@ -204,10 +204,12 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
-            APK="android/app/build/outputs/apk/release/app-release.apk"
+            APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"
             PACKAGE="com.bigbulls.globalmarket"
+            test -s "$APK"
+            echo "Installing newly built APK from: $APK"
             adb install /tmp/BIGBULLS-previous.apk
-            adb install -r "$APK"
+            adb install -r "$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"
             adb shell pm path "$PACKAGE"
             adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=525|versionName=3.39.5"
             adb shell monkey -p "$PACKAGE" 1
