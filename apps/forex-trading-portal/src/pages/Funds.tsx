@@ -8,7 +8,7 @@ import { bigbullsBackend } from '../lib/bigbullsBackend';
 import { supabase } from '../lib/supabase';
 import { useTrading } from '../lib/store';
 
-type CashierMethod={id:string;method_key:string;display_name:string;category:string;logo_url:string|null;is_enabled:boolean;coming_soon:boolean;sort_order:number};
+type CashierMethod={id:string;method_key:string;display_name:string;category:string;asset:string|null;network:string|null;logo_url:string|null;is_enabled:boolean;coming_soon:boolean;sort_order:number};
 type PayWallet={id:string;asset:string;network:string;label:string|null;address:string;active:boolean};
 type DepositMethod={id:string;method_key:string;display_name:string;method_type:'crypto'|'fiat';crypto_wallet_id:string|null;asset:string;network:string;destination_details:string;account_title:string|null;account_number:string|null;logo_url:string|null;instructions:string|null;min_amount_usd:number;max_amount_usd:number|null;active_app:boolean;sort_order:number};
 type PayTxn={id:string;kind:string;asset:string;network:string;amount_usd:number;amount_crypto:number;status:string;created_at:string;admin_note?:string|null;rejection_reason?:string|null};
@@ -49,7 +49,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
    mode==='Deposit'?bigbullsBackend.depositMethodSettings():bigbullsBackend.cryptoWallets(),
    bigbullsBackend.walletTransactions(),
    bigbullsBackend.kyc(),
-   supabase.from('cashier_methods').select('id,method_key,display_name,category,logo_url,is_enabled,coming_soon,sort_order').order('sort_order').order('display_name')
+   supabase.from('cashier_methods').select('id,method_key,display_name,category,asset,network,logo_url,is_enabled,coming_soon,sort_order').order('sort_order').order('display_name')
   ]);
   if(rails.error)throw rails.error;
   setCashierMethods((rails.data||[]) as CashierMethod[]);
