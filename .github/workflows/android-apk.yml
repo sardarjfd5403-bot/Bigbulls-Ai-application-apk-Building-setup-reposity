@@ -179,7 +179,7 @@ jobs:
           echo "APK integrity, alignment, package, signature, versionCode $EXPECTED_BUILD and Android compatibility checks passed."
       - name: Download previous signed APK for upgrade compatibility check
         run: |
-          curl --fail --location --retry 3 "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-517/BIGBULLS-Android.apk" --output /tmp/BIGBULLS-previous.apk
+          curl --fail --location --retry 3 "https://github.com/${GITHUB_REPOSITORY}/releases/download/android-build-523/BIGBULLS-Android.apk" --output /tmp/BIGBULLS-previous.apk
           test -s /tmp/BIGBULLS-previous.apk
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs /tmp/BIGBULLS-previous.apk | tee /tmp/previous-signature.txt
           PREVIOUS_CERT="$(grep 'Signer #1 certificate SHA-256 digest:' /tmp/previous-signature.txt | head -n1 | awk '{print $NF}')"
@@ -188,7 +188,7 @@ jobs:
           test "$PREVIOUS_CERT" = "$CURRENT_CERT"
           echo "Previous and new APK use the same permanent signing certificate; in-place upgrade signing compatibility confirmed."
       - name: Verify clean install and in-place upgrade on Android 13
-        timeout-minutes: 8
+        timeout-minutes: 18
         uses: reactivecircus/android-emulator-runner@v2
         env:
           ANDROID_I_WANT_MY_TCG: "yes"
@@ -197,7 +197,7 @@ jobs:
           target: default
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 120
+          emulator-boot-timeout: 600
           disable-animations: true
           script: |
             set -euo pipefail
@@ -206,7 +206,7 @@ jobs:
             adb install /tmp/BIGBULLS-previous.apk
             adb install -r "$APK"
             adb shell pm path "$PACKAGE"
-            adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=524|versionName=3.39.4"
+            adb shell dumpsys package "$PACKAGE" | grep -E "versionCode=525|versionName=3.39.5"
             adb shell monkey -p "$PACKAGE" 1
             for attempt in $(seq 1 20); do
               if adb shell pidof "$PACKAGE" >/dev/null 2>&1; then
