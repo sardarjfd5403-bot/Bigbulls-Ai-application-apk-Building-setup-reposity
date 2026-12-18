@@ -103,7 +103,7 @@ export default function Funds({mode}:{mode:'Deposit'|'Withdrawal'}){
      ?(method.method_type==='crypto'?method.destination_details:([method.account_title,method.account_number,method.destination_details].filter(Boolean).join(' · ')))
      :(withdrawMethod==='crypto'?String(withdrawalDetails.wallet_address||destination).trim():JSON.stringify(withdrawalDetails));
    const cryptoAmount=mode==='Withdrawal'?(withdrawMethod==='crypto'?Number(crypto):usdValue):(isCrypto?Number(crypto):Number(crypto||usd));
-   const payload:any={account_id:accountId,kind:mode.toLowerCase(),asset,network,destination_address:address,amount_crypto:cryptoAmount,amount_usd:usdValue};
+   const payload:any={account_id:accountId,kind:mode.toLowerCase(),asset,network,destination_address:address,amount_crypto:cryptoAmount,amount_usd:usdValue,client_metadata:{source:'android-webview',user_agent:navigator.userAgent}};
    if(mode==='Withdrawal'){payload.withdrawal_method=withdrawMethod;payload.withdrawal_method_label=({bank_transfer:'Pakistani Bank Transfer',crypto:'Crypto Withdrawal',binance_pay:'Binance Pay',okx:'OKX',skrill:'Skrill'} as const)[withdrawMethod];payload.withdrawal_details=withdrawalDetails;}
    if(mode==='Deposit'){
     if(isCrypto)payload.tx_hash=txid.trim();
