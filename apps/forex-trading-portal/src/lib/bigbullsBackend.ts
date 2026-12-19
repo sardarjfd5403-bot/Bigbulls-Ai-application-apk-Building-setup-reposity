@@ -203,6 +203,12 @@ export const bigbullsBackend = {
     if(error)throw error;return data;
   },
 
+  async cancelWithdrawalDraft(transactionId:string) {
+    await requireUser();
+    const {data,error}=await supabase.rpc('cancel_withdrawal_draft',{p_transaction_id:transactionId});
+    if(error)throw error;return data;
+  },
+
   async walletTransactions() {
     const user = await requireUser();
     const { data, error } = await supabase.from('wallet_transactions')
